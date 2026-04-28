@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Genitourinario - CIFP Cerdeño</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .option-btn { transition: all 0.2s ease; }
+        .option-btn:hover:not(:disabled) { transform: translateX(5px); background-color: #f8fafc; }
+        .correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        
+        @media print {
+            .no-print { display: none; }
+            .print-only { display: block !important; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4">
+
+    <div class="max-w-3xl mx-auto no-print">
+        <!-- Encabezamiento -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-8 text-center">
+            <span class="inline-block bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4">
+                CIFP Cerdeño
+            </span>
+            <h1 class="text-3xl font-bold text-slate-800">Cuestionario: Aparato Genitourinario</h1>
+            <p class="text-slate-500 mt-2">Repaso integral de anatomía y fisiología</p>
+        </div>
+
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="bg-white rounded-2xl shadow-xl p-8 text-center">
+            <div class="mb-6">
+                <svg class="w-20 h-20 mx-auto text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <h2 class="text-xl font-semibold mb-4 text-slate-700">¿Preparado para el test?</h2>
+            <p class="text-slate-600 mb-8">30 preguntas basadas en el temario. Las respuestas aparecerán en orden aleatorio.</p>
+            <button onclick="startQuiz()" class="w-full sm:w-auto px-10 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200">
+                Comenzar cuestionario
+            </button>
+        </div>
+
+        <!-- Pantalla de Preguntas -->
+        <div id="quiz-screen" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                    <span id="progress-text" class="text-sm font-semibold text-slate-500">Pregunta 1 de 30</span>
+                    <span id="score-text" class="text-sm font-bold text-blue-600">Puntos: 0</span>
+                </div>
+                <div class="w-full bg-slate-200 h-1.5">
+                    <div id="progress-bar" class="bg-blue-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="p-8">
+                    <h3 id="question-text" class="text-xl font-bold text-slate-800 mb-8 leading-tight"></h3>
+                    <div id="options-container" class="space-y-3">
+                        <!-- Opciones dinámicas -->
+                    </div>
+                </div>
+                <div id="feedback" class="hidden px-8 py-4 border-t text-sm font-medium"></div>
+            </div>
+            <div class="flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden px-8 py-3 bg-slate-800 text-white font-bold rounded-xl hover:bg-slate-900 transition-all">
+                    Siguiente pregunta
+                </button>
+            </div>
+        </div>
+
+        <!-- Pantalla Final -->
+        <div id="result-screen" class="hidden bg-white rounded-2xl shadow-xl p-10 text-center">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">¡Completado!</h2>
+            <p class="text-slate-500 mb-8">Has finalizado el repaso del aparato genitourinario.</p>
+            <div class="inline-block p-8 bg-blue-50 rounded-3xl mb-8">
+                <span class="block text-sm text-blue-600 uppercase font-bold tracking-widest mb-1">Tu puntuación</span>
+                <span id="final-score" class="text-6xl font-black text-blue-700">0/30</span>
+            </div>
+            <div id="performance-msg" class="text-lg font-medium text-slate-700 mb-8"></div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="downloadResults()" class="px-8 py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Descargar Informe (PDF/Imprimir)
+                </button>
+                <button onclick="location.reload()" class="px-8 py-3 bg-slate-200 text-slate-700 font-bold rounded-xl hover:bg-slate-300 transition-all">
+                    Reintentar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Área de impresión oculta -->
+    <div id="print-area" class="print-only p-10 bg-white">
+        <h1 class="text-2xl font-bold border-b-2 pb-2 mb-4">Informe de Resultados - CIFP Cerdeño</h1>
+        <p id="print-summary" class="mb-6 font-semibold"></p>
+        <div id="print-details" class="space-y-4"></div>
+    </div>
+
+    <script>
+        // Datos de las preguntas (la respuesta correcta siempre es la primera en esta lista, pero el código la mezclará)
+        const rawQuestions = [
+            { q: "¿Qué componentes forman el aparato urinario?", a: ["Riñones, uréteres, vejiga y uretra", "Riñones, próstata y vejiga", "Riñones, gónadas y uréteres", "Vejiga, uretra y vasos renales"] },
+            { q: "¿Cuál es la ubicación anatómica de los riñones?", a: ["Retroperitoneales (detrás del peritoneo)", "Intraperitoneales (dentro del peritoneo)", "En la fosa ilíaca", "En la cavidad pélvica"] },
+            { q: "¿Por qué el riñón derecho está más bajo que el izquierdo?", a: ["Por la presencia del hígado", "Por la presencia del bazo", "Por la curvatura de la aorta", "Es una variante anatómica sin causa"] },
+            { q: "¿Cómo se llama la zona más externa del riñón?", a: ["Corteza renal", "Médula renal", "Pelvis renal", "Cápsula suprarrenal"] },
+            { q: "¿Dónde se encuentran las pirámides de Malpighi?", a: ["En la médula renal", "En la corteza renal", "En los cálices mayores", "En la pelvis renal"] },
+            { q: "¿Qué estructura conduce la orina desde los cálices hasta el uréter?", a: ["Pelvis renal", "Uretra", "Vejiga", "Glándula suprarrenal"] },
+            { q: "¿Cómo se llama la unidad funcional microscópica del riñón?", a: ["Nefrona", "Neurona", "Alvéolo", "Cáliz"] },
+            { q: "¿Qué dos partes forman el corpúsculo renal?", a: ["Glomérulo y Cápsula de Bowman", "Glomérulo y Asa de Henle", "Túbulo proximal y distal", "Cápsula de Bowman y Pelvis"] },
+            { q: "¿Qué nombre recibe el ovillo de capilares de la nefrona?", a: ["Glomérulo de Malpighi", "Pirámide de Malpighi", "Corpúsculo de Pacini", "Célula de Leydig"] },
+            { q: "¿Cuál es el orden del sistema tubular de la nefrona?", a: ["Proximal, Asa de Henle, Distal", "Distal, Asa de Henle, Proximal", "Colector, Distal, Proximal", "Proximal, Colector, Asa de Henle"] },
+            { q: "¿Cuál es la función principal de los uréteres?", a: ["Conducir la orina a la vejiga", "Filtrar la sangre", "Almacenar la orina", "Secretar hormonas"] },
+            { q: "¿Qué músculo permite la contracción de la vejiga para la micción?", a: ["Músculo detrusor", "Músculo esfínter", "Músculo psoas", "Músculo transverso"] },
+            { q: "¿Qué estructura es común al aparato urinario y reproductor en el hombre?", a: ["Uretra", "Uréter", "Vejiga", "Próstata"] },
+            { q: "¿Cómo se llaman las gónadas femeninas?", a: ["Ovarios", "Trompas de Falopio", "Óvulos", "Útero"] },
+            { q: "¿Dónde ocurre habitualmente la fecundación?", a: ["Trompas de Falopio", "Útero", "Vagina", "Ovarios"] },
+            { q: "¿Cómo se llama la capa interna del útero que se desprende en la menstruación?", a: ["Endometrio", "Miometrio", "Perimetrio", "Cérvix"] },
+            { q: "¿Cuál es la capa muscular gruesa del útero?", a: ["Miometrio", "Endometrio", "Epiteliometrio", "Sarcómero"] },
+            { q: "¿Qué hormona es responsable de los caracteres sexuales femeninos?", a: ["Estrógenos", "Testosterona", "Insulina", "Prolactina"] },
+            { q: "¿Qué hormona prepara el útero para la gestación?", a: ["Progesterona", "Estrógenos", "Oxitocina", "Adrenalina"] },
+            { q: "¿En qué momento del ciclo menstrual suele ocurrir la ovulación?", a: ["Hacia el día 14 (mitad del ciclo)", "El primer día", "El último día", "Día 28"] },
+            { q: "¿Cómo se llama la bolsa de piel que contiene los testículos?", a: ["Escroto", "Prepucio", "Glande", "Epidídimo"] },
+            { q: "¿Dónde se producen los espermatozoides?", a: ["Testículos", "Próstata", "Vesículas seminales", "Conductos deferentes"] },
+            { q: "¿Qué glándula masculina rodea la uretra bajo la vejiga?", a: ["Próstata", "Vesícula seminal", "Glándula de Cowper", "Glándula suprarrenal"] },
+            { q: "¿Qué líquido secretan las vesículas seminales?", a: ["Líquido rico en fructosa para nutrir espermatozoides", "Orina", "Testosterona pura", "Líquido preseminal únicamente"] },
+            { q: "¿Cómo se llama el pliegue de piel que cubre el glande?", a: ["Prepucio", "Frenillo", "Cuerpo esponjoso", "Cuerpo cavernoso"] },
+            { q: "¿Cuál es la principal hormona masculina?", a: ["Testosterona", "Estrógeno", "Aldosterona", "Cortisol"] },
+            { q: "¿Qué estructuras forman el tejido eréctil del pene?", a: ["Cuerpos cavernosos y cuerpo esponjoso", "Prepucio y glande", "Músculo detrusor", "Testículos y escroto"] },
+            { q: "¿Qué es la meiosis en el contexto genitourinario?", a: ["División celular para formar gametos", "Filtración de sangre", "Contracción del útero", "Crecimiento del endometrio"] },
+            { q: "¿Cuántos cromosomas tiene un gameto humano (óvulo o espermatozoide)?", a: ["23 cromosomas (haploide)", "46 cromosomas (diploide)", "22 cromosomas", "92 cromosomas"] },
+            { q: "¿Qué conducto lleva los espermatozoides desde el epidídimo?", a: ["Conducto deferente", "Uréter", "Conducto eyaculador", "Trompa de Falopio"] }
+        ];
+
+        let questions = [];
+        let userAnswers = []; // Almacena {question, chosen, correct, isRight}
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        // Función para mezclar un array
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Preparar preguntas con opciones mezcladas
+        function prepareQuestions() {
+            questions = rawQuestions.map(item => {
+                const correctAnswer = item.a[0];
+                const shuffledOptions = shuffle([...item.a]);
+                return {
+                    q: item.q,
+                    options: shuffledOptions,
+                    correct: correctAnswer
+                };
+            });
+        }
+
+        function startQuiz() {
+            prepareQuestions();
+            userAnswers = [];
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+            document.getElementById('question-text').textContent = q.q;
+            document.getElementById('progress-text').textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            document.getElementById('score-text').textContent = `Puntos: ${score}`;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 font-medium text-slate-700 bg-white hover:border-blue-300";
+                btn.innerHTML = `<span class="inline-block w-8 h-8 mr-3 rounded-lg bg-slate-100 text-center leading-8 text-xs font-bold text-slate-500">${String.fromCharCode(65 + index)}</span> ${option}`;
+                btn.onclick = () => checkAnswer(option, btn);
+                optionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedOption, btn) {
+            if (answered) return;
+            answered = true;
+            
+            const q = questions[currentQuestion];
+            const isRight = selectedOption === q.correct;
+            
+            // Guardar para el informe
+            userAnswers.push({
+                question: q.q,
+                chosen: selectedOption,
+                correct: q.correct,
+                isRight: isRight
+            });
+
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                if (b.innerText.includes(q.correct)) b.classList.add('correct');
+            });
+
+            if (isRight) {
+                score++;
+                btn.classList.add('correct');
+                showFeedback("¡Correcto!", "correct");
+            } else {
+                btn.classList.add('incorrect');
+                showFeedback(`Incorrecto. La respuesta correcta era: ${q.correct}`, "incorrect");
+            }
+
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.getElementById('score-text').textContent = `Puntos: ${score}`;
+        }
+
+        function showFeedback(text, type) {
+            const fb = document.getElementById('feedback');
+            fb.textContent = text;
+            fb.className = `px-8 py-4 border-t text-sm font-bold ${type === 'correct' ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50'}`;
+            fb.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+            
+            let msg = score / questions.length >= 0.5 ? "¡Buen trabajo! Has superado el test." : "Conviene repasar más el contenido.";
+            document.getElementById('performance-msg').textContent = msg;
+        }
+
+        function downloadResults() {
+            const printSummary = document.getElementById('print-summary');
+            const printDetails = document.getElementById('print-details');
+            
+            printSummary.innerText = `Puntuación Final: ${score} de ${questions.length} (${Math.round(score/questions.length*100)}%)`;
+            
+            printDetails.innerHTML = userAnswers.map((ans, i) => `
+                <div class="border-b pb-2">
+                    <p class="font-bold">${i + 1}. ${ans.question}</p>
+                    <p class="${ans.isRight ? 'text-green-600' : 'text-red-600'}">
+                        Tu respuesta: ${ans.chosen} ${ans.isRight ? '✓' : '✗'}
+                    </p>
+                    ${!ans.isRight ? `<p class="text-slate-500 text-sm italic">Correcta: ${ans.correct}</p>` : ''}
+                </div>
+            `).join('');
+            
+            window.print();
+        }
+    </script>
+</body>
+</html>
